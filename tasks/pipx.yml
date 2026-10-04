@@ -1,18 +1,54 @@
 ---
-# noqa: package-latest
-- name: Ensure pipx is installed
-  ansible.builtin.pip:
-    name: pipx
-    state: latest
-  environment:
-    PIP_BREAK_SYSTEM_PACKAGES: "1"
+- name: Install Pipx
   when: install_pipx is true
+  block:
+    - name: Ensure Pipx path exists
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] ~ '/.local/share' }}"
+        state: directory
+        mode: "755"
+
+    - name: Install pipx dependencies
+      ansible.builtin.apt:
+        name:
+          - "python3-packaging"
+          - "python3-venv"
+          - "python3-virtualenv"
+          - "virtualenv"
+      become: true
+
+    - name: Ensure pipx is installed
+      ansible.builtin.pip: # noqa: package-latest
+        name: pipx
+        state: latest
+        virtualenv: "{{ ansible_facts['env']['HOME'] ~ '/.local/share/pipx-venv' }}"
+
+    - name: Ensure Pipx bin path exists
+      ansible.builtin.file:
+        path: "{{ install_pipx_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Create Pipx symlink
+      ansible.builtin.file:
+        src: "{{ ansible_facts['env']['HOME'] ~ '/.local/share/pipx-venv/bin/pipx' }}"
+        dest: "{{ install_pipx_path ~ '/pipx' }}"
+        state: link
+        mode: "0777"
+
+    - name: Run pipx ensurepath
+      ansible.builtin.command:
+        cmd: "{{ install_pipx_path ~ '/pipx ensurepath' }}"
+      register: install_pipx_ensurepath
+      changed_when: false
+      failed_when: install_pipx_ensurepath.stderr | length > 0
 
 - name: Install Pipx Packages
   community.general.pipx:
     name: "{{ item.key }}"
     source: "{{ item.value | default(omit) }}"
     state: latest
+    executable: "{{ install_pipx_path ~ '/pipx' }}"
   environment:
     PATH: "{{ install_full_path }}"
   loop: "{{ install_pipx_packages | dict2items }}"

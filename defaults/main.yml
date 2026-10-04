@@ -21,6 +21,7 @@ install_golang_batch_size: 1
 
 # Pipx Defaults
 install_pipx: false
+install_pipx_path: "{{ ansible_facts['env']['HOME'] ~ '/.local/bin' }}"
 
 # Ruby Defaults
 install_ruby: false
@@ -30,4 +31,4 @@ install_rust: false
 install_rust_path: "{{ ansible_facts['env']['HOME'] ~ '/.cargo/bin' }}"
 
 # Catch-all
-install_full_path: "{{ install_path ~ ':' ~ install_golang_path ~ ':' ~ install_rust_path }}"
+install_full_path: "{{ install_path ~ ':' ~ install_golang_path ~ ':' ~ install_rust_path ~ ':' ~ install_pipx_path }}"

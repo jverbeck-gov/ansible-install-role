@@ -101,6 +101,11 @@ argument_specs:
         type: dict
         required: false
         description: "A dictionary of Python packages to install via pipx, keyed by package name with optional `source` values."
+      install_pipx_path:
+        type: str
+        required: false
+        default: "{{ ansible_facts['env']['HOME'] ~ '/.local/bin' }}"
+        description: "PATH directory where pipx-managed applications are symlinked."
       install_ruby:
         type: bool
         required: false
@@ -127,5 +132,5 @@ argument_specs:
       install_full_path:
         type: str
         required: false
-        default: "{{ install_path ~ ':' ~ install_golang_path ~ ':' ~ install_rust_path }}"
+        default: "{{ install_path ~ ':' ~ install_golang_path ~ ':' ~ install_rust_path ~ ':' ~ install_pipx_path }}"
         description: "Combined PATH environment variable that prepends all other custom PATH variables."
