@@ -1,0 +1,24 @@
+---
+platforms:
+  - name: molecule-ubuntu
+    image: ubuntu:24.04
+    user: ubuntu
+  - name: molecule-kali
+    image: kalilinux/kali-rolling
+    user: kali
+
+scenario:
+  name: pipx
+  create_sequence:
+    - dependency
+    - create
+  test_sequence:
+    - dependency
+    - destroy
+    - create
+    - converge
+    - verify
+    - destroy
+  destroy_sequence:
+    - dependency
+    - destroy

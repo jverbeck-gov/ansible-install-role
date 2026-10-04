@@ -1,0 +1,20 @@
+---
+# Purpose: assert that the instance really ended up in the expected state.
+# Molecule calls this playbook with `molecule verify`.
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    # noqa: command-instead-of-module
+    - name: Assert git is installed
+      ansible.builtin.command:
+        cmd: git --version
+      changed_when: false
+
+    - name: Assert repo was cloned and is a valid git repository
+      ansible.builtin.shell: test -d $HOME/Tools/ansible-lint && git -C $HOME/Tools/ansible-lint rev-parse HEAD
+      changed_when: false
+
+    - name: Assert release binary was downloaded
+      ansible.builtin.shell: test -n "$(ls -A $HOME/Tools/Binaries/jq/)"
+      changed_when: false

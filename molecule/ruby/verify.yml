@@ -1,0 +1,12 @@
+---
+# Purpose: assert that the instance really ended up in the expected state.
+# Molecule calls this playbook with `molecule verify`.
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    # noqa: risky-shell-pipe
+    - name: Assert the wpscan gem is installed
+      ansible.builtin.shell:
+        cmd: gem list --local | grep -q '^wpscan'
+      changed_when: false

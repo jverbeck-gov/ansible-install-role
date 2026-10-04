@@ -1,0 +1,19 @@
+---
+# Purpose: bring the instance to the desired state by running the role under test.
+# Molecule calls this playbook with `molecule converge`.
+# install_apt_update is intentionally false: `apt update_cache` reports changed
+# on every run, which would fail the idempotence step.
+- name: Converge
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Apply role under test
+      ansible.builtin.include_role:
+        name: desblock.install
+      vars:
+        install_apt_update: true
+        install_apt_upgrade: "no"
+        install_apt_autoremove: true
+        install_apt_packages:
+          - curl
+          - jq

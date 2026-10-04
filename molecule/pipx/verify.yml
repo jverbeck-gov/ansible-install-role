@@ -1,0 +1,20 @@
+---
+# Purpose: assert that the instance really ended up in the expected state.
+# Molecule calls this playbook with `molecule verify`.
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: List pipx applications
+      ansible.builtin.shell: $HOME/.local/bin/pipx list
+      changed_when: false
+      register: pipx_list
+
+    - name: Assert httpie was installed via pipx
+      ansible.builtin.assert:
+        that:
+          - "'httpie' in pipx_list.stdout"
+
+    - name: Assert the httpie app is available via the pipx PATH dir
+      ansible.builtin.shell: PATH=$HOME/.local/bin:$PATH http --help
+      changed_when: false

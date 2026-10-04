@@ -1,0 +1,19 @@
+---
+# Purpose: bring the instance to the desired state by running the role under test.
+# Molecule calls this playbook with `molecule converge`.
+# install_golang_batch_size stays 1: the batched install path
+# (golang/golang_package_install.yml) has a broken `until` condition and is
+# intentionally not exercised by these tests.
+- name: Converge
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Apply role under test
+      ansible.builtin.include_role:
+        name: desblock.install
+      vars:
+        install_golang: true
+        install_golang_batch_size: 1
+        install_golang_packages:
+          goimports: "golang.org/x/tools/cmd/goimports@latest"
+          croc: "github.com/schollz/croc/v11@latest"

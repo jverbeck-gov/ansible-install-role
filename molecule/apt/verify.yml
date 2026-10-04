@@ -1,0 +1,17 @@
+---
+# Purpose: assert that the instance really ended up in the expected state.
+# Molecule calls this playbook with `molecule verify`.
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Query installed packages
+      ansible.builtin.shell: dpkg-query -W -f='${Package}\n' jq curl
+      changed_when: false
+      register: installed
+
+    - name: Assert packages are installed
+      ansible.builtin.assert:
+        that:
+          - "'jq' in installed.stdout_lines"
+          - "'curl' in installed.stdout_lines"

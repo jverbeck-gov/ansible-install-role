@@ -1,0 +1,16 @@
+---
+# Purpose: bring the instance to the desired state by running the role under test.
+# Molecule calls this playbook with `molecule converge`.
+# The package value is a version specifier, exercised through the `source`
+# argument of community.general.pipx.
+- name: Converge
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Apply role under test
+      ansible.builtin.include_role:
+        name: desblock.install
+      vars:
+        install_pipx: true
+        install_pipx_packages:
+          httpie: "httpie>=3.0"

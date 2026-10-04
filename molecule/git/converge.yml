@@ -1,0 +1,23 @@
+---
+# Purpose: bring the instance to the desired state by running the role under test.
+# Molecule calls this playbook with `molecule converge`.
+- name: Converge
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Apply role under test
+      ansible.builtin.include_role:
+        name: desblock.install
+      vars:
+        install_git: true
+        # No pause between clones/downloads in tests.
+        install_git_pause: 0
+        install_git_repos:
+          ansible-lint:
+            repo: "https://github.com/ansible/ansible-lint.git"
+            depth: 1
+        install_git_releases:
+          jq:
+            repo: "https://github.com/stedolan/jq.git"
+            # Match the linux x86_64 and arm64 release assets.
+            filter: "jq-linux-(amd64|arm64)"

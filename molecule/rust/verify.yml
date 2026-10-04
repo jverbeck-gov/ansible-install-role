@@ -1,0 +1,14 @@
+---
+# Purpose: assert that the instance really ended up in the expected state.
+# Molecule calls this playbook with `molecule verify`.
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Assert cargo is installed
+      ansible.builtin.shell: $HOME/.cargo/bin/cargo --version
+      changed_when: false
+
+    - name: Assert ripgrep was installed with cargo
+      ansible.builtin.shell: PATH=$HOME/.cargo/bin:$PATH rg --version
+      changed_when: false
