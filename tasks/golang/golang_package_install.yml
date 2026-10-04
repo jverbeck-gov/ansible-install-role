@@ -1,3 +1,4 @@
+---
 - name: Install GoLang Packages in Parallel
   ansible.builtin.command:
     cmd: "{{ 'go install ' ~ item.value }}"

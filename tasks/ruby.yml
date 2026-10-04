@@ -1,12 +1,33 @@
 ---
 - name: Ensure Ruby Is Installed
-  ansible.builtin.apt:
-    name: ruby
-  become: true
-  when: install_ruby is true
+  block:
+    - name: Install Ruby
+      ansible.builtin.apt:
+        name:
+          - build-essential
+          - ruby-dev
+        update_cache: true
+      become: true
+      when: install_ruby is true
+
+    - name: Ensure Ruby Path is in .bashrc
+      become: true
+      ansible.builtin.blockinfile:
+        path: "{{ install_bashrc_global_file.stat.path }}"
+        block: |
+          export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
+      when: install_bashrc_global_file.stat.exists
+
+    - name: Ensure Ruby Path is in .zshrc
+      become: true
+      ansible.builtin.blockinfile:
+        path: "{{ install_zshrc_global_file.stat.path }}"
+        block: |
+          export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
+      when: install_zshrc_global_file.stat.exists
 
 - name: Install Ruby Packages
   community.general.gem:
-    name: "{{ install_ruby_packages }}"
-    state: latest
+    name: "{{ item }}"
+  loop: "{{ install_ruby_packages }}"
   when: install_ruby_packages is defined

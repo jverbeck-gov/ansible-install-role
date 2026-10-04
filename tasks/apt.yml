@@ -1,5 +1,4 @@
 ---
-
 - name: Wait until apt lock is released
   ansible.builtin.shell:
     cmd: lsof -w /var/lib/apt/lists/lock | wc -l # noqa risky-shell-pipe

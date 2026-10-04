@@ -20,7 +20,7 @@
 - name: Include GoLang Tasks
   ansible.builtin.include_tasks:
     file: "golang.yml"
-  when: ([install_golang, install_apt_packages is defined] is any) is true
+  when: ([install_golang, install_golang_packages is defined] is any) is true
 
 # Rust / Cargo
 - name: Include Rust Tasks

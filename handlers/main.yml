@@ -5,6 +5,6 @@
     msg: "Rebooting host as requested by install ansible role."
   become: true
 
-- name: Reboot_Notice
+- name: Reboot_Notify
   ansible.builtin.debug:
     msg: "A reboot is required, please do so at your earliest convenience."
