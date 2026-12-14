@@ -1,7 +1,7 @@
 ---
 - name: Install Pipx
   when: install_pipx is true
-  become_user: ubuntu
+  # become_user: ubuntu
   block:
     - name: Ensure Pipx path exists
       ansible.builtin.file:
@@ -20,8 +20,8 @@
 
     - name: Ensure pipx is installed
       ansible.builtin.pip: # noqa: package-latest
-        name: "pipx<1.12"
-        state: present
+        name: "pipx"
+        state: latest
         virtualenv: "{{ ansible_facts['env']['HOME'] ~ '/.local/share/pipx-venv' }}"
         virtualenv_command: python3 -m venv
 
@@ -38,13 +38,13 @@
         state: link
         mode: "0777"
 
-    - name: Run pipx ensurepath
-      ansible.builtin.command:
-        cmd: "{{ install_pipx_path ~ '/pipx ensurepath' }}"
-      register: install_pipx_ensurepath
-      changed_when: false
-      failed_when: install_pipx_ensurepath.stderr | length > 0
-      timeout: 60
+    # - name: Run pipx ensurepath
+    #   ansible.builtin.command:
+    #     cmd: "{{ install_pipx_path ~ '/pipx ensurepath' }}"
+    #   register: install_pipx_ensurepath
+    #   changed_when: false
+    #   failed_when: install_pipx_ensurepath.stderr | length > 0
+    #   timeout: 60
 
 - name: Install Pipx Packages
   community.general.pipx:
@@ -55,6 +55,6 @@
   environment:
     PATH: "{{ install_full_path }}"
   become: true
-  become_user: ubuntu
+  # become_user: ubuntu
   loop: "{{ install_pipx_packages | dict2items }}"
   when: install_pipx_packages is defined
